@@ -401,6 +401,16 @@ select.fi{font-family:'Inter',sans-serif;cursor:pointer;appearance:none;backgrou
 .toggle-switch input:checked+.toggle-slider{background:#2563eb}
 .toggle-switch input:checked+.toggle-slider::before{transform:translateX(16px)}
 .section-collapsible{overflow:visible;transition:max-height .25s ease,opacity .2s ease}
+
+.sc-bond{position:relative}
+.sc-bond-badge{
+  position:absolute;top:-1px;right:-1px;
+  font-size:7px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  padding:3px 8px;border-radius:0 10px 0 8px;
+}
+.sc-bond-badge.best-price{background:#facc15;color:#713f12}
+.sc-bond-badge.best-deal{background:#60a5fa;color:#1e3a5f}
+.sc-bond-badge.recommended{background:#4ade80;color:#14532d}
 </style>
 </head>
 <body>
@@ -1832,14 +1842,14 @@ function upWeekly(){
 // ===== WEEKLY BOND PICKS =====
 const BP_DEFAULTS = {
   gov: [
-    {seri:'FR0108',jatuh:'2036',price:'98,5',coupon:'7,00',rating:'AAA',yield:'6,652'},
-    {seri:'FR0109',jatuh:'2031',price:'99,2',coupon:'6,50',rating:'AAA',yield:'6,380'},
-    {seri:'FR0104',jatuh:'2030',price:'97,8',coupon:'6,25',rating:'AAA',yield:'6,263'},
+    {seri:'FR0108',jatuh:'2036',price:'98,5',coupon:'7,00',rating:'AAA',yield:'6,652',badge:'Best Price'},
+    {seri:'FR0109',jatuh:'2031',price:'99,2',coupon:'6,50',rating:'AAA',yield:'6,380',badge:''},
+    {seri:'FR0104',jatuh:'2030',price:'97,8',coupon:'6,25',rating:'AAA',yield:'6,263',badge:''},
   ],
   corp: [
-    {seri:'BBCA01BCN4',jatuh:'2027',price:'100,2',coupon:'7,00',rating:'AAA',yield:'7,125'},
-    {seri:'TLKM02CCN3',jatuh:'2028',price:'99,5',coupon:'6,75',rating:'AA+',yield:'6,980'},
-    {seri:'SMFP04BCN2',jatuh:'2026',price:'98,9',coupon:'6,50',rating:'AA',yield:'6,875'},
+    {seri:'BBCA01BCN4',jatuh:'2027',price:'100,2',coupon:'7,00',rating:'AAA',yield:'7,125',badge:'Recommended'},
+    {seri:'TLKM02CCN3',jatuh:'2028',price:'99,5',coupon:'6,75',rating:'AA+',yield:'6,980',badge:'Best Deal'},
+    {seri:'SMFP04BCN2',jatuh:'2026',price:'98,9',coupon:'6,50',rating:'AA',yield:'6,875',badge:''},
   ],
 };
 
@@ -1852,6 +1862,16 @@ function buildBPForms(){
         <div class="fg" style="margin-bottom:4px">
           <div class="ff"><label class="fl">Seri Obligasi</label><input class="fi" id="bp-${type}-${i}-seri" value="${b.seri}" oninput="up('bondpicks')"></div>
           <div class="ff"><label class="fl">Yield (%)</label><input class="fi" id="bp-${type}-${i}-yield" value="${b.yield}" oninput="up('bondpicks')"></div>
+        </div>
+        <div class="fg" style="margin-bottom:4px">
+          <div class="ff"><label class="fl">Badge (kosongkan jika tidak ada)</label>
+            <select class="fi" id="bp-${type}-${i}-badge" onchange="up('bondpicks')">
+              <option value="" ${b.badge===''?'selected':''}>— Tidak Ada —</option>
+              <option value="Best Price" ${b.badge==='Best Price'?'selected':''}>Best Price</option>
+              <option value="Best Deal" ${b.badge==='Best Deal'?'selected':''}>Best Deal</option>
+              <option value="Recommended" ${b.badge==='Recommended'?'selected':''}>Recommended</option>
+            </select>
+          </div>
         </div>
         <div class="fg">
           <div class="ff"><label class="fl">Price </label><input class="fi" id="bp-${type}-${i}-price" value="${b.price}" oninput="up('bondpicks')"></div>
@@ -1871,11 +1891,15 @@ function renderBondList(type){
     const coupon=v(`bp-${type}-${i}-coupon`)||def.coupon;
     const rating=v(`bp-${type}-${i}-rating`)||def.rating;
     const yld=v(`bp-${type}-${i}-yield`)||def.yield;
+    const badge=v(`bp-${type}-${i}-badge`)!==undefined ? v(`bp-${type}-${i}-badge`) : (def.badge||'');
+    const badgeClass=badge==='Best Price'?'best-price':badge==='Best Deal'?'best-deal':badge==='Recommended'?'recommended':'';
+    const badgeHTML=badge ? `<div class="sc-bond-badge ${badgeClass}">${badge}</div>` : '';
     return `<div class="sc-bond">
+      ${badgeHTML}
       <div class="sc-bond-left">
         <div class="sc-bond-lbl">Seri Obligasi</div>
         <div class="sc-bond-seri">${seri}</div>
-        <div class="sc-bond-meta">Price ${price} &bull; Coupon ${coupon}%</div>
+        <div class="sc-bond-meta">Price ${price}% &bull; Coupon ${coupon}%</div>
         <div class="sc-bond-meta">Maturity ${jatuh} &bull; ${rating}</div>
       </div>
       <div class="sc-bond-right">

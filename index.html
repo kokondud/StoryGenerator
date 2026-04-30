@@ -1381,7 +1381,7 @@ const mStocks=[
   {a:'buy',tk:'NCKL',sec:'Basic Materials',rsn:'Harga nikel rebound dari support kuat, volume beli meningkat. Katalis positif dari permintaan baterai EV global.',t2:'1.125',t1:'1.185',entry:'1.110–1.090',sl:'1.050'},
   {a:'sell',tk:'ASII',sec:'Consumer Cyclicals',rsn:'Menyentuh resistance kuat di 5.200, indikator teknikal overbought. Rawan aksi taking profit jangka pendek.',r2:'5.350',r1:'5.200',s1:'4.950',s2:'4.800'},
 ];
-const mCA=[
+let mCA=[
   {tk:'FWCT',type:'Cash Dividen',date:'Cum.Date',dateClass:'cum'},
   {tk:'AXIO',type:'Cash Dividen',date:'Ex.Date',dateClass:'ex'},
   {tk:'CNMA',type:'Cash Dividen',date:'Cum.Date',dateClass:'cum'},
@@ -1389,7 +1389,7 @@ const mCA=[
   {tk:'MARK',type:'Cash Dividen',date:'Cum.Date',dateClass:'cum'},
   {tk:'MPXL',type:'Cash Dividen',date:'Rec.Date',dateClass:'rec'},
 ];
-const mRUPS=[
+let mRUPS=[
   {tk:'TOBA',type:'RUPSLB',time:'Final 10:00'},
   {tk:'PNBS',type:'RUPS',time:'Final 10:00'},
   {tk:'UNTD',type:'Public Expose',time:'Final 10:00'},
@@ -1397,7 +1397,7 @@ const mRUPS=[
   {tk:'',type:'',time:''},
   {tk:'',type:'',time:''},
 ];
-const mIPO=[
+let mIPO=[
   {tk:'BOAT',type:'IPO',badge:'Start Trading'},
   {tk:'',type:'IPO',badge:''},
   {tk:'',type:'IPO',badge:''},
@@ -1440,7 +1440,11 @@ function setMS(i,a){mStocks[i].a=a;buildMStockForm();up('morning');}
 function buildMCAForm(){
   const el=document.getElementById('m-ca-form');
   el.innerHTML=mCA.map((c,i)=>`
-    <div class="ca-card-form">
+    <div class="ca-card-form" id="mca-card-${i}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:10px;font-weight:700;color:var(--t2)">Corp Action ${i+1}</span>
+        <button onclick="removeItem('ca',${i})" style="font-size:10px;color:var(--red);background:var(--red-dim);border:1px solid rgba(220,38,38,0.2);border-radius:5px;padding:2px 8px;cursor:pointer;font-family:'Inter',sans-serif">× Hapus</button>
+      </div>
       <div class="fg" style="margin-bottom:4px">
         <div class="ff"><label class="fl">Ticker</label><input class="fi" id="mca-tk-${i}" value="${c.tk}" oninput="up('morning')"></div>
         <div class="ff"><label class="fl">Jenis Aksi</label><input class="fi" id="mca-type-${i}" value="${c.type}" oninput="up('morning')"></div>
@@ -1455,27 +1459,42 @@ function buildMCAForm(){
         </select></div>
       </div>
     </div>`).join('');
+  // tombol tambah
+  el.innerHTML += mCA.length < 6 ? `
+    <button onclick="addItem('ca')" style="width:100%;padding:8px;border:1px dashed var(--inp-b);border-radius:var(--r);background:transparent;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">+ Tambah Corp Action</button>` : '';
 }
 function buildMRUPSForm(){
   const el=document.getElementById('m-rups-form');
   el.innerHTML=mRUPS.map((r,i)=>`
-    <div class="ca-card-form">
+    <div class="ca-card-form" id="mrups-card-${i}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:10px;font-weight:700;color:var(--t2)">RUPS/Pubex ${i+1}</span>
+        <button onclick="removeItem('rups',${i})" style="font-size:10px;color:var(--red);background:var(--red-dim);border:1px solid rgba(220,38,38,0.2);border-radius:5px;padding:2px 8px;cursor:pointer;font-family:'Inter',sans-serif">× Hapus</button>
+      </div>
       <div class="fg" style="margin-bottom:4px">
         <div class="ff"><label class="fl">Ticker</label><input class="fi" id="mrups-tk-${i}" value="${r.tk}" oninput="up('morning')"></div>
         <div class="ff"><label class="fl">Jenis</label><input class="fi" id="mrups-type-${i}" value="${r.type}" oninput="up('morning')"></div>
       </div>
       <div class="ff"><label class="fl">Waktu/Keterangan</label><input class="fi" id="mrups-time-${i}" value="${r.time}" oninput="up('morning')"></div>
     </div>`).join('');
+  el.innerHTML += mRUPS.length < 6 ? `
+    <button onclick="addItem('rups')" style="width:100%;padding:8px;border:1px dashed var(--inp-b);border-radius:var(--r);background:transparent;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">+ Tambah RUPS/Pubex</button>` : '';
 }
 function buildMIPOForm(){
   const el=document.getElementById('m-ipo-form');
   el.innerHTML=mIPO.map((ipo,i)=>`
-    <div class="ca-card-form">
+    <div class="ca-card-form" id="mipo-card-${i}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:10px;font-weight:700;color:var(--t2)">IPO ${i+1}</span>
+        <button onclick="removeItem('ipo',${i})" style="font-size:10px;color:var(--red);background:var(--red-dim);border:1px solid rgba(220,38,38,0.2);border-radius:5px;padding:2px 8px;cursor:pointer;font-family:'Inter',sans-serif">× Hapus</button>
+      </div>
       <div class="fg">
-        <div class="ff"><label class="fl">Ticker ${i+1}</label><input class="fi" id="mipo-tk-${i}" value="${ipo.tk}" oninput="up('morning')"></div>
+        <div class="ff"><label class="fl">Ticker</label><input class="fi" id="mipo-tk-${i}" value="${ipo.tk}" oninput="up('morning')"></div>
         <div class="ff"><label class="fl">Badge</label><input class="fi" id="mipo-badge-${i}" value="${ipo.badge}" oninput="up('morning')"></div>
       </div>
     </div>`).join('');
+  el.innerHTML += mIPO.length < 6 ? `
+    <button onclick="addItem('ipo')" style="width:100%;padding:8px;border:1px dashed var(--inp-b);border-radius:var(--r);background:transparent;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">+ Tambah IPO</button>` : '';
 }
 function buildMNewsForm(){
   const el=document.getElementById('m-news-form');
@@ -1575,6 +1594,9 @@ function syncDates(dateId){
 }
 
 function upMorning(){
+  syncFromDOM('ca');
+  syncFromDOM('rups');
+  syncFromDOM('ipo');
   const ic=ph('m-ic'), dt=syncDates('m-date');
   ['m-p-date','m-p2-date','m-p3-date','m-p4-date'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=dt;});
   // IHSG
@@ -1887,6 +1909,49 @@ function toggleSection(id){
   sec.style.marginBottom=on?'':'0';
   const fst=document.getElementById('fst-'+id);
   if(fst) fst.style.display=on?'':'none';
+  up('morning');
+}
+
+const ITEM_DEFAULTS = {
+  ca:  {tk:'',type:'Cash Dividen',date:'Cum.Date',dateClass:'cum'},
+  rups:{tk:'',type:'RUPS',time:''},
+  ipo: {tk:'',type:'IPO',badge:''},
+};
+const ITEM_ARRAYS = {ca:'mCA', rups:'mRUPS', ipo:'mIPO'};
+const ITEM_BUILDERS = {ca:'buildMCAForm', rups:'buildMRUPSForm', ipo:'buildMIPOForm'};
+
+function syncFromDOM(type){
+  if(type==='ca'){
+    mCA=mCA.map((_,i)=>({
+      tk:v(`mca-tk-${i}`)||'', type:v(`mca-type-${i}`)||'',
+      date:v(`mca-date-${i}`)||'', dateClass:document.getElementById(`mca-dc-${i}`)?.value||'cum'
+    }));
+  } else if(type==='rups'){
+    mRUPS=mRUPS.map((_,i)=>({
+      tk:v(`mrups-tk-${i}`)||'', type:v(`mrups-type-${i}`)||'', time:v(`mrups-time-${i}`)||''
+    }));
+  } else if(type==='ipo'){
+    mIPO=mIPO.map((_,i)=>({
+      tk:v(`mipo-tk-${i}`)||'', type:'IPO', badge:v(`mipo-badge-${i}`)||''
+    }));
+  }
+}
+
+function addItem(type){
+  syncFromDOM(type);
+  if(type==='ca') mCA.push({...ITEM_DEFAULTS.ca});
+  else if(type==='rups') mRUPS.push({...ITEM_DEFAULTS.rups});
+  else if(type==='ipo') mIPO.push({...ITEM_DEFAULTS.ipo});
+  window[ITEM_BUILDERS[type]]();
+  up('morning');
+}
+
+function removeItem(type,idx){
+  syncFromDOM(type);
+  if(type==='ca') mCA.splice(idx,1);
+  else if(type==='rups') mRUPS.splice(idx,1);
+  else if(type==='ipo') mIPO.splice(idx,1);
+  window[ITEM_BUILDERS[type]]();
   up('morning');
 }
 document.addEventListener('DOMContentLoaded',()=>{
